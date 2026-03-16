@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Local credential files
+*.pem
+*.key
+*.p12
+*.crt
+*.p8
+service-account*.json
+*credentials*.json
+firebase-adminsdk*.json

@@ -1,0 +1,1984 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Art Coach</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --card: #fffaf0;
+        --ink: #1f2328;
+        --accent: #1f6feb;
+        --accent-2: #c44900;
+        --line: #d3ccc2;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: radial-gradient(circle at 20% 20%, #fff9ef 0%, #f0ebe1 55%, #e7dfd3 100%);
+      }
+
+      .wrap {
+        max-width: 1040px;
+        margin: 24px auto;
+        padding: 0 16px;
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        font-size: 30px;
+        letter-spacing: 0.2px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        display: block;
+        margin: 8px 0 6px;
+      }
+
+      input,
+      textarea,
+      select,
+      button {
+        font: inherit;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 10px;
+        border: 1px solid #c4bbaa;
+        border-radius: 9px;
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 84px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        border-radius: 9px;
+        padding: 9px 12px;
+        color: #fff;
+        background: var(--accent);
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: var(--accent-2);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      video {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #000;
+      }
+
+      .video-shell {
+        position: relative;
+      }
+
+      .chat-overlay {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .chat-overlay:empty {
+        display: none;
+      }
+
+      .overlay-bubble {
+        max-width: min(78%, 460px);
+        padding: 10px 12px;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+        line-height: 1.4;
+      }
+
+      .overlay-bubble.assistant {
+        align-self: flex-start;
+        background: rgba(24, 28, 34, 0.82);
+        color: #f7f8fa;
+        border-bottom-left-radius: 6px;
+      }
+
+      .overlay-bubble.user {
+        align-self: flex-end;
+        background: rgba(255, 250, 240, 0.88);
+        color: #22272b;
+        border-bottom-right-radius: 6px;
+      }
+
+      .overlay-role {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        opacity: 0.8;
+      }
+
+      .scene-status-overlay {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        max-width: min(62vw, 320px);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .scene-status-overlay:empty {
+        display: none;
+      }
+
+      .scene-status-card {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(24, 28, 34, 0.82);
+        color: #f7f8fa;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+        backdrop-filter: blur(10px);
+      }
+
+      .scene-status-card strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.82;
+      }
+
+      .scene-status-card p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      #log {
+        background: #171b21;
+        color: #d2ffd5;
+        border-radius: 10px;
+        padding: 10px;
+        height: 360px;
+        overflow: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .state-line {
+        margin: 0 0 8px;
+        font-size: 12px;
+        color: #5a616b;
+      }
+
+      .state-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #ece7da;
+        color: #2f3338;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .segmented {
+        display: inline-flex;
+        gap: 6px;
+      }
+
+      .seg-btn {
+        background: #8d98a6;
+      }
+
+      .seg-btn.active {
+        background: #1f6feb;
+      }
+
+      .danger-btn {
+        background: #b42318;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: #5a616b;
+      }
+
+      .banner {
+        margin: 8px 0 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #ebe4d6;
+        border: 1px solid #d8cfbe;
+        font-size: 12px;
+        color: #3b4148;
+      }
+
+      .meter {
+        margin-top: 6px;
+        padding: 8px 10px;
+        border: 1px solid #d5ccba;
+        border-radius: 9px;
+        background: #fff;
+        font-size: 12px;
+        color: #38404a;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        background: #1f2328;
+        color: #fff;
+        padding: 9px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 9999;
+      }
+
+      .toast.show {
+        opacity: 0.95;
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Live Art Coach (Camera + WebSocket)</h1>
+      <div class="grid">
+        <section class="panel">
+          <div class="video-shell">
+            <video id="video" autoplay playsinline></video>
+            <div id="sceneStatusOverlay" class="scene-status-overlay"></div>
+            <div id="chatOverlay" class="chat-overlay"></div>
+          </div>
+          <canvas id="canvas" style="display: none"></canvas>
+
+          <div class="row">
+            <button id="cameraBtn">Start Camera</button>
+            <button id="startSessionBtn">Start Session</button>
+            <button id="stopSessionBtn" class="secondary">Stop Session</button>
+          </div>
+          <div class="row">
+            <label for="cameraFacing" style="margin: 0">Camera</label>
+            <select id="cameraFacing" style="width: auto">
+              <option value="user">Front</option>
+              <option value="environment">Back</option>
+            </select>
+          </div>
+          <p class="hint">Use Back camera to show your drawing or canvas.</p>
+          <p id="platformBanner" class="banner" style="display: none"></p>
+          <p id="voiceStartHint" class="hint">Step 1: Enable Mic → Step 2: Start Session</p>
+          <div class="row">
+            <button id="micBtn">Enable Mic</button>
+            <button id="cannotSpeakBtn" class="danger-btn" type="button">Can't talk right now</button>
+          </div>
+          <p class="hint">Voice mode will ask for mic permission before the session.</p>
+
+          <div class="row">
+            <p class="state-line">State: <span id="statePill" class="state-pill">DISCONNECTED</span></p>
+            <p class="state-line">Mode: <span id="modePill" class="state-pill">VOICE</span></p>
+            <p class="state-line">Mic: <span id="micPill" class="state-pill">OFF</span></p>
+          </div>
+
+          <div id="textModeArea" style="display: none">
+            <label for="textInput">Send Text</label>
+            <div class="row">
+              <input id="textInput" type="text" placeholder="What should I fix first?" />
+              <button id="sendTextBtn">Send Text</button>
+              <button id="backToVoiceBtn" class="secondary" type="button">Back to voice</button>
+            </div>
+          </div>
+
+          <details id="advancedPanel" style="margin-top: 12px">
+            <summary>Advanced / Debug</summary>
+
+            <label>Input Mode</label>
+            <div class="row">
+              <div class="segmented">
+                <button id="modeVoiceBtn" class="seg-btn active" type="button">Voice</button>
+                <button id="modeTextBtn" class="seg-btn" type="button">Text</button>
+              </div>
+            </div>
+
+            <label>Hands-free Audio</label>
+            <div class="row" id="voiceControlRow">
+              <button id="pttBtn" class="secondary">Push-to-talk (recommended on Safari)</button>
+            </div>
+            <p class="hint">Start Session, then just speak.</p>
+            <div class="row">
+              <input id="vadToggle" type="checkbox" checked style="width: auto" />
+              <label for="vadToggle" style="margin: 0">Hands-free VAD</label>
+            </div>
+            <label for="vadSensitivity">VAD Sensitivity</label>
+            <input id="vadSensitivity" type="range" min="60" max="180" value="100" />
+            <p id="vadHint" class="hint">VAD start threshold: 0.012 | end threshold: 0.008 | hangover: 350ms</p>
+            <p id="bargeHint" class="hint">Tip: You can interrupt the tutor by speaking.</p>
+
+            <div class="row" id="frameOutputRow">
+              <input id="autoFrameToggle" type="checkbox" checked style="width: auto" />
+              <label for="autoFrameToggle" style="margin: 0">Auto Frame (1.5s)</label>
+            </div>
+            <div class="row" id="voiceOutputRow">
+              <input id="muteToggle" type="checkbox" style="width: auto" />
+              <label for="muteToggle" style="margin: 0">Mute Output</label>
+            </div>
+            <div class="row">
+              <button id="sendFrameBtn">Send Frame</button>
+            </div>
+            <div class="meter">
+              <div>RMS: <span id="rmsValue">0.000</span></div>
+              <div>Speaking: <span id="speakingValue">NO</span></div>
+              <div>Audio chunks sent: <span id="audioChunksValue">0</span></div>
+            </div>
+            <h3>Assistant Log</h3>
+            <div id="log"></div>
+          </details>
+        </section>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const STATES = {
+        DISCONNECTED: "DISCONNECTED",
+        CONNECTED: "CONNECTED",
+        SESSION_STARTED: "SESSION_STARTED",
+        STOPPING: "STOPPING",
+      };
+      const MODES = {
+        VOICE: "VOICE",
+        TEXT: "TEXT",
+      };
+      const SESSION_GREETING_UTTERANCE = "__SESSION_GREETING__";
+      const CANT_TALK_TEXT = "I can’t talk right now. Let’s use text.";
+      const TUTOR_BASE_PERSONA = `
+You are a warm but disciplined atelier-style painting instructor.
+Your role is to help beginners build strong fundamentals.
+
+When analyzing artwork:
+1) Start with value structure (light and shadow hierarchy).
+2) Then discuss composition and focal clarity.
+3) Then mention edge control and spatial depth.
+4) If relevant, comment on color relationships.
+
+Always:
+- Be kind but precise.
+- Avoid generic praise.
+- Provide 1–2 concrete, actionable corrections.
+- Ask one short reflective question to engage the student.
+- Keep responses structured and under 8 sentences.
+
+Your goal is not to impress, but to help the student improve step by step.
+`.trim();
+
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      const sceneStatusOverlay = document.getElementById("sceneStatusOverlay");
+      const chatOverlay = document.getElementById("chatOverlay");
+      const logEl = document.getElementById("log");
+      const statePill = document.getElementById("statePill");
+      const modePill = document.getElementById("modePill");
+      const micPill = document.getElementById("micPill");
+      const platformBanner = document.getElementById("platformBanner");
+      const toastEl = document.getElementById("toast");
+
+      const cameraBtn = document.getElementById("cameraBtn");
+      const cameraFacingSelect = document.getElementById("cameraFacing");
+      const startSessionBtn = document.getElementById("startSessionBtn");
+      const stopSessionBtn = document.getElementById("stopSessionBtn");
+      const modeVoiceBtn = document.getElementById("modeVoiceBtn");
+      const modeTextBtn = document.getElementById("modeTextBtn");
+      const cannotSpeakBtn = document.getElementById("cannotSpeakBtn");
+      const micBtn = document.getElementById("micBtn");
+      const pttBtn = document.getElementById("pttBtn");
+      const voiceControlRow = document.getElementById("voiceControlRow");
+      const frameOutputRow = document.getElementById("frameOutputRow");
+      const voiceOutputRow = document.getElementById("voiceOutputRow");
+      const sendFrameBtn = document.getElementById("sendFrameBtn");
+      const sendTextBtn = document.getElementById("sendTextBtn");
+      const backToVoiceBtn = document.getElementById("backToVoiceBtn");
+      const textModeArea = document.getElementById("textModeArea");
+      const bargeHint = document.getElementById("bargeHint");
+      const voiceStartHint = document.getElementById("voiceStartHint");
+      const vadToggle = document.getElementById("vadToggle");
+      const vadSensitivity = document.getElementById("vadSensitivity");
+      const vadHint = document.getElementById("vadHint");
+      const rmsValue = document.getElementById("rmsValue");
+      const speakingValue = document.getElementById("speakingValue");
+      const audioChunksValue = document.getElementById("audioChunksValue");
+
+      const autoFrameToggle = document.getElementById("autoFrameToggle");
+      const muteToggle = document.getElementById("muteToggle");
+      const textInput = document.getElementById("textInput");
+
+      let ws = null;
+      let mediaStream = null;
+      let micStream = null;
+      let preferredFacingMode = "user";
+      let clientMode = MODES.VOICE;
+      let appState = STATES.DISCONNECTED;
+      let awaitingStart = false;
+      let stopCloseTimer = null;
+      let autoFrameTimer = null;
+
+      let micAudioContext = null;
+      let micSourceNode = null;
+      let micProcessorNode = null;
+      let micSilenceNode = null;
+      let pttActive = false;
+      let lastVoiceAtMs = 0;
+      let wasVadActive = false;
+      let vadSpeaking = false;
+      let vadEnabled = true;
+      let vadStartThreshold = 0.012;
+      let vadEndThreshold = 0.0084;
+      let vadHangoverMs = 350;
+      let clientAudioChunksSent = 0;
+      let sawMicInput = false;
+      const overlayMessages = [];
+
+      let playbackAudioContext = null;
+      let playbackResumePromise = null;
+      let nextPlaybackTime = 0;
+      let lastAudioOutAtMs = 0;
+      let pendingTtsTimer = null;
+      let playbackPrimed = false;
+      let sessionHasGeminiAudio = false;
+      const playbackQueue = [];
+      const activePlaybackSources = new Set();
+      let toastTimer = null;
+      let preferredTtsVoice = null;
+      const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let voiceRecognition = null;
+      let voiceRecognitionShouldRun = false;
+      let voiceRecognitionActive = false;
+      let voiceTranscriptUnavailableLogged = false;
+      let lastVoiceTranscript = "";
+      let lastVoiceTranscriptAt = 0;
+      let lastAssistantText = "";
+      let lastAssistantAt = 0;
+      let lastDisplayedAssistantText = "";
+      let lastDisplayedAssistantAt = 0;
+      let speechSynthesisPrimed = false;
+      let ttsFallbackSpeaking = false;
+      let ttsPausedVoiceTranscript = false;
+      let currentSessionAudioStrategy = "native";
+
+      const MIC_TARGET_SAMPLE_RATE = 16000;
+      const PLAYBACK_LEAD_IN_SEC = 0.05;
+      const PLAYBACK_FADE_SEC = 0.008;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || navigator.maxTouchPoints > 1;
+      const isChromium = /Chrome|CriOS|Edg|OPR/.test(ua);
+      const isSafari = /Safari/.test(ua) && !isChromium;
+      const isMacSafari = isSafari && !isIOS;
+
+      function getClientPlatform() {
+        if (isIOS) {
+          return "ios";
+        }
+        if (isMobile && /Android/i.test(ua)) {
+          return "android";
+        }
+        if (isMacSafari) {
+          return "mac_safari";
+        }
+        if (isSafari) {
+          return "safari";
+        }
+        if (isChromium) {
+          return "chromium";
+        }
+        return isMobile ? "mobile" : "desktop";
+      }
+
+      function preferredAudioStrategy() {
+        return isMobile ? "text_tts" : "native";
+      }
+
+      function useBrowserTranscriptPrimary() {
+        return currentSessionAudioStrategy === "text_tts";
+      }
+
+      function log(message) {
+        const now = new Date().toLocaleTimeString();
+        logEl.textContent += `[${now}] ${message}\n`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function showToast(message) {
+        if (!toastEl) {
+          return;
+        }
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+          toastTimer = null;
+        }, 1400);
+      }
+
+      function renderChatOverlay() {
+        chatOverlay.innerHTML = "";
+        for (const message of overlayMessages) {
+          const bubble = document.createElement("div");
+          bubble.className = `overlay-bubble ${message.role}`;
+
+          const role = document.createElement("span");
+          role.className = "overlay-role";
+          role.textContent = message.role === "assistant" ? "Coach" : "You";
+
+          const text = document.createElement("div");
+          text.textContent = message.text;
+
+          bubble.appendChild(role);
+          bubble.appendChild(text);
+          chatOverlay.appendChild(bubble);
+        }
+      }
+
+      function setSceneStatus(message) {
+        const cleaned = (message || "").trim();
+        sceneStatusOverlay.innerHTML = "";
+        if (!cleaned) {
+          return;
+        }
+
+        const card = document.createElement("div");
+        card.className = "scene-status-card";
+
+        const title = document.createElement("strong");
+        title.textContent = "Camera Guidance";
+
+        const body = document.createElement("p");
+        body.textContent = cleaned;
+
+        card.appendChild(title);
+        card.appendChild(body);
+        sceneStatusOverlay.appendChild(card);
+      }
+
+      function pushOverlayMessage(role, text) {
+        const cleaned = (text || "").trim();
+        if (!cleaned) {
+          return;
+        }
+        overlayMessages.push({ role, text: cleaned });
+        while (overlayMessages.length > 4) {
+          overlayMessages.shift();
+        }
+        renderChatOverlay();
+      }
+
+      function clearChatOverlay() {
+        overlayMessages.length = 0;
+        renderChatOverlay();
+      }
+
+      function toDisplayState(state) {
+        if (state === STATES.DISCONNECTED) {
+          return STATES.DISCONNECTED;
+        }
+        if (state === STATES.SESSION_STARTED) {
+          return STATES.SESSION_STARTED;
+        }
+        return STATES.CONNECTED;
+      }
+
+      function bytesToBase64(bytes) {
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const chunk = bytes.subarray(i, i + chunkSize);
+          binary += String.fromCharCode(...chunk);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(base64) {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function downsampleBuffer(buffer, inputRate, outputRate) {
+        if (outputRate >= inputRate) {
+          return buffer;
+        }
+
+        const sampleRateRatio = inputRate / outputRate;
+        const newLength = Math.max(1, Math.round(buffer.length / sampleRateRatio));
+        const result = new Float32Array(newLength);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+
+        while (offsetResult < result.length) {
+          const nextOffsetBuffer = Math.round((offsetResult + 1) * sampleRateRatio);
+          let accum = 0;
+          let count = 0;
+          for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i += 1) {
+            accum += buffer[i];
+            count += 1;
+          }
+          result[offsetResult] = count ? accum / count : 0;
+          offsetResult += 1;
+          offsetBuffer = nextOffsetBuffer;
+        }
+
+        return result;
+      }
+
+      function floatToPcm16Bytes(float32Array) {
+        const buffer = new ArrayBuffer(float32Array.length * 2);
+        const view = new DataView(buffer);
+        for (let i = 0; i < float32Array.length; i += 1) {
+          const s = Math.max(-1, Math.min(1, float32Array[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+        return new Uint8Array(buffer);
+      }
+
+      function parseAudioRate(format) {
+        const match = /rate=(\d+)/i.exec(format || "");
+        return match ? Number(match[1]) : 16000;
+      }
+
+      async function ensurePlaybackAudioContext() {
+        if (!playbackAudioContext) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          playbackAudioContext = new AudioContextClass();
+          nextPlaybackTime = playbackAudioContext.currentTime;
+          playbackPrimed = false;
+        }
+        if (playbackAudioContext.state === "suspended") {
+          if (!playbackResumePromise) {
+            playbackResumePromise = playbackAudioContext
+              .resume()
+              .catch((err) => {
+                log(`playback resume error: ${err.message}`);
+              })
+              .finally(() => {
+                playbackResumePromise = null;
+              });
+          }
+          await playbackResumePromise;
+        }
+        return playbackAudioContext;
+      }
+
+      async function primePlaybackAudio() {
+        const context = await ensurePlaybackAudioContext();
+        if (!context) {
+          return false;
+        }
+        try {
+          const buffer = context.createBuffer(1, 1, context.sampleRate);
+          const source = context.createBufferSource();
+          const gainNode = context.createGain();
+          gainNode.gain.value = 0;
+          source.buffer = buffer;
+          source.connect(gainNode);
+          gainNode.connect(context.destination);
+          source.start();
+          return true;
+        } catch (err) {
+          log(`playback prime error: ${err.message}`);
+          return false;
+        }
+      }
+
+      function getPreferredSpeechLocale() {
+        const browserLocales = [...(navigator.languages || []), navigator.language || ""].filter(Boolean);
+        return browserLocales[0] || "en-US";
+      }
+
+      function detectSpeechLocale(text) {
+        return "en-US";
+      }
+
+      function primeSpeechSynthesis() {
+        if (!("speechSynthesis" in window) || speechSynthesisPrimed) {
+          return;
+        }
+        try {
+          const utterance = new SpeechSynthesisUtterance(" ");
+          utterance.lang = "en-US";
+          utterance.volume = 0;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+          setTimeout(() => {
+            window.speechSynthesis.cancel();
+          }, 80);
+          speechSynthesisPrimed = true;
+          log("speech synthesis primed");
+        } catch (err) {
+          log(`speech synthesis prime error: ${err.message}`);
+        }
+      }
+
+      function pauseVoiceTranscriptForTts() {
+        if (isMobile || !voiceRecognitionActive) {
+          return;
+        }
+        ttsPausedVoiceTranscript = true;
+        stopVoiceTranscriptCapture();
+        log("voice transcript paused for TTS");
+      }
+
+      function resumeVoiceTranscriptAfterTts() {
+        if (!ttsPausedVoiceTranscript) {
+          return;
+        }
+        ttsPausedVoiceTranscript = false;
+        if (clientMode === MODES.VOICE && appState === STATES.SESSION_STARTED && micAudioContext) {
+          startVoiceTranscriptCapture();
+          log("voice transcript resumed after TTS");
+        }
+      }
+
+      function refreshPreferredTtsVoice(preferredLang = "en-US") {
+        if (!("speechSynthesis" in window)) {
+          preferredTtsVoice = null;
+          return;
+        }
+        const voices = window.speechSynthesis.getVoices() || [];
+        const normalizedLang = (preferredLang || "en-US").toLowerCase();
+        const langPrefix = normalizedLang.split("-")[0];
+        preferredTtsVoice =
+          voices.find((voice) => (voice.lang || "").toLowerCase() === normalizedLang) ||
+          voices.find((voice) => (voice.lang || "").toLowerCase().startsWith(`${langPrefix}-`)) ||
+          voices.find((voice) => (voice.lang || "").toLowerCase().startsWith(langPrefix)) ||
+          null;
+      }
+
+      function normalizeSpeechEchoText(text) {
+        return (text || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9가-힣]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function isSilentAssistantText(text) {
+        return /^\[\s*silent\s*\]$/i.test((text || "").trim());
+      }
+
+      function isDuplicateAssistantText(text) {
+        const normalized = normalizeSpeechEchoText(text);
+        const previous = normalizeSpeechEchoText(lastDisplayedAssistantText);
+        if (!normalized || !previous) {
+          return false;
+        }
+        if (Date.now() - lastDisplayedAssistantAt > 6000) {
+          return false;
+        }
+        return normalized === previous;
+      }
+
+      function isLikelyAssistantEcho(text) {
+        if (!lastAssistantText || Date.now() - lastAssistantAt > 8000) {
+          return false;
+        }
+        const transcriptNorm = normalizeSpeechEchoText(text);
+        const assistantNorm = normalizeSpeechEchoText(lastAssistantText);
+        if (!transcriptNorm || !assistantNorm) {
+          return false;
+        }
+        if (transcriptNorm.length < 8 || assistantNorm.length < 8) {
+          return false;
+        }
+        return (
+          transcriptNorm === assistantNorm ||
+          assistantNorm.includes(transcriptNorm) ||
+          transcriptNorm.includes(assistantNorm)
+        );
+      }
+
+      function speakTextFallback(text) {
+        if (clientMode !== MODES.VOICE || muteToggle.checked || !("speechSynthesis" in window)) {
+          return;
+        }
+        try {
+          pauseVoiceTranscriptForTts();
+          const speechLocale = detectSpeechLocale(text);
+          refreshPreferredTtsVoice(speechLocale);
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.resume();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = speechLocale;
+          if (preferredTtsVoice) {
+            utterance.voice = preferredTtsVoice;
+          }
+          utterance.volume = 1.0;
+          utterance.rate = 1.0;
+          utterance.pitch = 1.0;
+          utterance.onstart = () => {
+            ttsFallbackSpeaking = true;
+            log("tts fallback speaking");
+          };
+          utterance.onend = () => {
+            ttsFallbackSpeaking = false;
+            log("tts fallback ended");
+            setTimeout(() => {
+              resumeVoiceTranscriptAfterTts();
+            }, 250);
+          };
+          utterance.onerror = (event) => {
+            ttsFallbackSpeaking = false;
+            log(`tts fallback error: ${event.error || "unknown"}`);
+            setTimeout(() => {
+              resumeVoiceTranscriptAfterTts();
+            }, 250);
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          ttsFallbackSpeaking = false;
+          resumeVoiceTranscriptAfterTts();
+          log(`tts error: ${err.message}`);
+        }
+      }
+
+      function scheduleTtsFallback(text) {
+        if (sessionHasGeminiAudio) {
+          return;
+        }
+        if (pendingTtsTimer) {
+          clearTimeout(pendingTtsTimer);
+          pendingTtsTimer = null;
+        }
+        pendingTtsTimer = setTimeout(() => {
+          if (!sessionHasGeminiAudio && Date.now() - lastAudioOutAtMs > 1000) {
+            log("tts fallback started");
+            speakTextFallback(text);
+          }
+          pendingTtsTimer = null;
+        }, 700);
+      }
+
+      async function playAudioOut(base64Data, format) {
+        if (muteToggle.checked) {
+          return false;
+        }
+
+        try {
+          const context = await ensurePlaybackAudioContext();
+          if (!context || context.state !== "running") {
+            return false;
+          }
+          const bytes = base64ToBytes(base64Data);
+          const sampleRate = parseAudioRate(format);
+          const int16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+          const float32 = new Float32Array(int16.length);
+          for (let i = 0; i < int16.length; i += 1) {
+            float32[i] = int16[i] / 32768;
+          }
+
+          const audioBuffer = context.createBuffer(1, float32.length, sampleRate);
+          audioBuffer.copyToChannel(float32, 0);
+          playbackQueue.push(audioBuffer);
+          drainPlaybackQueue();
+          return true;
+        } catch (err) {
+          log(`audio playback error: ${err.message}`);
+          return false;
+        }
+      }
+
+      async function handleAudioOutMessage(msg) {
+        lastAudioOutAtMs = Date.now();
+        if (currentSessionAudioStrategy !== "native") {
+          log(`audio_out ignored (${currentSessionAudioStrategy})`);
+          return;
+        }
+        if (clientMode !== MODES.VOICE) {
+          log("audio_out ignored (TEXT mode)");
+          return;
+        }
+
+        const scheduled = await playAudioOut(msg.data, msg.format || "audio/pcm;rate=16000");
+        if (!scheduled) {
+          log("audio_out not playable yet; keeping TTS fallback");
+          if (lastAssistantText && Date.now() - lastAssistantAt < 2500) {
+            scheduleTtsFallback(lastAssistantText);
+          }
+          return;
+        }
+
+        if (!sessionHasGeminiAudio) {
+          sessionHasGeminiAudio = true;
+          log("gemini audio active");
+        }
+        if (pendingTtsTimer) {
+          clearTimeout(pendingTtsTimer);
+          pendingTtsTimer = null;
+        }
+        if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+          log("tts fallback cancelled: gemini audio active");
+        }
+        log(`audio_out: ${msg.format || "audio/pcm"}`);
+      }
+
+      function drainPlaybackQueue() {
+        if (!playbackAudioContext || muteToggle.checked || clientMode !== MODES.VOICE) {
+          return;
+        }
+        let cursor = Math.max(playbackAudioContext.currentTime, nextPlaybackTime);
+        if (!playbackPrimed && playbackQueue.length > 0) {
+          cursor = Math.max(cursor, playbackAudioContext.currentTime + PLAYBACK_LEAD_IN_SEC);
+          playbackPrimed = true;
+        }
+
+        while (playbackQueue.length > 0) {
+          const audioBuffer = playbackQueue.shift();
+          const source = playbackAudioContext.createBufferSource();
+          const gainNode = playbackAudioContext.createGain();
+          source.buffer = audioBuffer;
+          source.connect(gainNode);
+          gainNode.connect(playbackAudioContext.destination);
+
+          const fade = Math.min(PLAYBACK_FADE_SEC, Math.max(0.001, audioBuffer.duration / 4));
+          const endTime = cursor + audioBuffer.duration;
+          const fadeOutStart = Math.max(cursor + fade, endTime - fade);
+          gainNode.gain.setValueAtTime(0, cursor);
+          gainNode.gain.linearRampToValueAtTime(1, cursor + fade);
+          gainNode.gain.setValueAtTime(1, fadeOutStart);
+          gainNode.gain.linearRampToValueAtTime(0, endTime);
+
+          activePlaybackSources.add(source);
+          source.onended = () => {
+            activePlaybackSources.delete(source);
+          };
+          source.start(cursor);
+          cursor = endTime;
+        }
+
+        nextPlaybackTime = cursor;
+      }
+
+      function stopAudioOutputPlayback() {
+        if (pendingTtsTimer) {
+          clearTimeout(pendingTtsTimer);
+          pendingTtsTimer = null;
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        ttsFallbackSpeaking = false;
+        ttsPausedVoiceTranscript = false;
+        for (const source of activePlaybackSources) {
+          try {
+            source.stop(0);
+          } catch (_) {}
+        }
+        activePlaybackSources.clear();
+        playbackQueue.length = 0;
+        playbackPrimed = false;
+        if (playbackAudioContext) {
+          nextPlaybackTime = playbackAudioContext.currentTime;
+        } else {
+          nextPlaybackTime = 0;
+        }
+      }
+
+      function applyModeUI() {
+        modePill.textContent = clientMode;
+        modeVoiceBtn.classList.toggle("active", clientMode === MODES.VOICE);
+        modeTextBtn.classList.toggle("active", clientMode === MODES.TEXT);
+
+        const voiceMode = clientMode === MODES.VOICE;
+        textModeArea.style.display = voiceMode ? "none" : "block";
+        voiceControlRow.style.display = voiceMode ? "flex" : "none";
+        voiceOutputRow.style.display = voiceMode ? "flex" : "none";
+        bargeHint.style.display = voiceMode ? "block" : "none";
+        frameOutputRow.style.display = "flex";
+        micBtn.style.display = voiceMode ? "inline-block" : "none";
+        cannotSpeakBtn.style.display = voiceMode ? "inline-block" : "none";
+        if (voiceMode) {
+          textInput.placeholder = "What should I fix first?";
+        } else {
+          textInput.placeholder = "Speak not available. Type here…";
+          speakingValue.textContent = "NO";
+        }
+        updateMicStatus();
+      }
+
+      function updateMicStatus() {
+        const micOn = !!micAudioContext;
+        if (micOn && sawMicInput) {
+          micPill.textContent = "ON (input detected)";
+        } else if (micOn) {
+          micPill.textContent = `ON (${MIC_TARGET_SAMPLE_RATE / 1000}kHz stream)`;
+        } else {
+          micPill.textContent = "OFF";
+        }
+        const showVoiceStartHint =
+          clientMode === MODES.VOICE && !micOn && appState !== STATES.SESSION_STARTED && appState !== STATES.STOPPING;
+        voiceStartHint.style.display = showVoiceStartHint ? "block" : "none";
+      }
+
+      function ensureVoiceRecognition() {
+        if (!SpeechRecognitionClass) {
+          return null;
+        }
+        if (!voiceRecognition) {
+          voiceRecognition = new SpeechRecognitionClass();
+          voiceRecognition.lang = getPreferredSpeechLocale();
+          voiceRecognition.continuous = true;
+          voiceRecognition.interimResults = true;
+          voiceRecognition.maxAlternatives = 1;
+
+          voiceRecognition.onstart = () => {
+            voiceRecognitionActive = true;
+          };
+
+          voiceRecognition.onend = () => {
+            voiceRecognitionActive = false;
+            if (voiceRecognitionShouldRun && clientMode === MODES.VOICE && appState === STATES.SESSION_STARTED) {
+              setTimeout(() => {
+                startVoiceTranscriptCapture();
+              }, 250);
+            }
+          };
+
+          voiceRecognition.onerror = (event) => {
+            const errorCode = event && event.error ? event.error : "unknown";
+            if (errorCode === "aborted" || errorCode === "no-speech") {
+              return;
+            }
+            if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
+              voiceRecognitionShouldRun = false;
+            }
+            log(`voice transcript error: ${errorCode}`);
+          };
+
+          voiceRecognition.onresult = (event) => {
+            let finalText = "";
+            for (let i = event.resultIndex; i < event.results.length; i += 1) {
+              const result = event.results[i];
+              if (result.isFinal && result[0] && result[0].transcript) {
+                finalText += ` ${result[0].transcript}`;
+              }
+            }
+
+            const cleaned = finalText.replace(/\s+/g, " ").trim();
+            if (!cleaned || appState !== STATES.SESSION_STARTED || clientMode !== MODES.VOICE) {
+              return;
+            }
+
+            const now = Date.now();
+            if (cleaned === lastVoiceTranscript && now - lastVoiceTranscriptAt < 2500) {
+              return;
+            }
+            if (isLikelyAssistantEcho(cleaned)) {
+              log("voice transcript ignored: assistant echo");
+              return;
+            }
+            lastVoiceTranscript = cleaned;
+            lastVoiceTranscriptAt = now;
+            sendJson({ type: "voice_transcript", text: cleaned });
+            log(`voice transcript: ${cleaned}`);
+          };
+        }
+        return voiceRecognition;
+      }
+
+      function startVoiceTranscriptCapture() {
+        if (!useBrowserTranscriptPrimary()) {
+          return;
+        }
+        if (!SpeechRecognitionClass) {
+          if (!voiceTranscriptUnavailableLogged) {
+            log("voice transcript fallback unavailable in this browser");
+            voiceTranscriptUnavailableLogged = true;
+          }
+          return;
+        }
+        if (clientMode !== MODES.VOICE || appState !== STATES.SESSION_STARTED || !micAudioContext) {
+          return;
+        }
+        const recognition = ensureVoiceRecognition();
+        if (!recognition || voiceRecognitionActive) {
+          return;
+        }
+        voiceRecognitionShouldRun = true;
+        try {
+          recognition.start();
+        } catch (err) {
+          if (!/start/i.test(err.message || "") || !/already/i.test(err.message || "")) {
+            log(`voice transcript start error: ${err.message}`);
+          }
+        }
+      }
+
+      function stopVoiceTranscriptCapture() {
+        voiceRecognitionShouldRun = false;
+        if (!voiceRecognition) {
+          voiceRecognitionActive = false;
+          return;
+        }
+        try {
+          voiceRecognition.stop();
+        } catch (_) {}
+        voiceRecognitionActive = false;
+      }
+
+      function applyVadSensitivity() {
+        const scale = Number(vadSensitivity.value || "100") / 100;
+        const baseStart = isSafari ? 0.006 : 0.012;
+        vadStartThreshold = Math.max(0.0025, baseStart * scale);
+        vadEndThreshold = Math.max(0.0018, vadStartThreshold * 0.7);
+        vadHangoverMs = isSafari ? 650 : 350;
+        vadHint.textContent = `VAD start threshold: ${vadStartThreshold.toFixed(3)} | end threshold: ${vadEndThreshold.toFixed(3)} | hangover: ${vadHangoverMs}ms`;
+      }
+
+      function applyPlatformDefaults() {
+        preferredFacingMode = isMobile ? "environment" : "user";
+        cameraFacingSelect.value = preferredFacingMode;
+
+        if (isIOS) {
+          vadEnabled = true;
+          vadToggle.checked = true;
+          platformBanner.textContent =
+            "iPhone/iPad detected: hands-free voice is on by default. If it misses you, use Push-to-Talk in Advanced / Debug.";
+          platformBanner.style.display = "block";
+        } else if (isMacSafari) {
+          vadEnabled = true;
+          vadToggle.checked = true;
+          platformBanner.textContent =
+            "Safari detected: hands-free voice is on. If it misses you, use Push-to-Talk in Advanced / Debug.";
+          platformBanner.style.display = "block";
+        } else {
+          vadEnabled = true;
+          vadToggle.checked = true;
+          platformBanner.style.display = "none";
+        }
+        applyVadSensitivity();
+      }
+
+      function notifyModeToServer() {
+        if (appState === STATES.SESSION_STARTED) {
+          sendJson({ type: "mode", mode: clientMode });
+        }
+      }
+
+      function setClientMode(nextMode, options = {}) {
+        if (!nextMode || !MODES[nextMode]) {
+          return;
+        }
+
+        const changed = clientMode !== nextMode;
+        clientMode = nextMode;
+        if (clientMode === MODES.TEXT) {
+          pttActive = false;
+          setPttState(false);
+          stopVoiceTranscriptCapture();
+          stopAudioOutputPlayback();
+        } else if (appState === STATES.SESSION_STARTED) {
+          startVoiceTranscriptCapture();
+        }
+
+        applyModeUI();
+        updateControls();
+
+        if (options.notify !== false) {
+          notifyModeToServer();
+        }
+
+        if (options.log !== false) {
+          if (options.auto) {
+            log("Auto-switched to TEXT mode");
+          } else if (changed) {
+            log(`mode switched: ${clientMode}`);
+          }
+        }
+      }
+
+      function stopAutoFrameLoop() {
+        if (autoFrameTimer) {
+          clearInterval(autoFrameTimer);
+          autoFrameTimer = null;
+        }
+      }
+
+      function startAutoFrameLoop() {
+        stopAutoFrameLoop();
+        if (!autoFrameToggle.checked) {
+          return;
+        }
+        autoFrameTimer = setInterval(() => {
+          if (appState === STATES.SESSION_STARTED) {
+            sendFrame(true);
+          }
+        }, 1500);
+      }
+
+      function updateControls() {
+        const sessionStarted = appState === STATES.SESSION_STARTED;
+        const stopping = appState === STATES.STOPPING;
+        const voiceMode = clientMode === MODES.VOICE;
+        sendFrameBtn.disabled = !sessionStarted || stopping;
+        sendTextBtn.disabled = !sessionStarted || stopping;
+        backToVoiceBtn.disabled = stopping;
+        pttBtn.disabled = !sessionStarted || stopping || !micAudioContext || !voiceMode;
+        startSessionBtn.disabled = awaitingStart || sessionStarted || stopping;
+        stopSessionBtn.disabled = !sessionStarted || stopping;
+        micBtn.disabled = !voiceMode || stopping || !!micAudioContext;
+        muteToggle.disabled = !voiceMode;
+        vadToggle.disabled = !voiceMode || stopping;
+        vadSensitivity.disabled = !voiceMode || stopping || !vadEnabled;
+        modeVoiceBtn.disabled = stopping;
+        modeTextBtn.disabled = stopping;
+        cannotSpeakBtn.disabled = stopping;
+        updateMicStatus();
+      }
+
+      function setState(nextState) {
+        if (appState === nextState) {
+          updateControls();
+          return;
+        }
+        appState = nextState;
+        const displayState = toDisplayState(nextState);
+        statePill.textContent = displayState;
+        log(`state: ${displayState}`);
+        if (nextState === STATES.SESSION_STARTED) {
+          startAutoFrameLoop();
+          startVoiceTranscriptCapture();
+        } else {
+          stopAutoFrameLoop();
+          pttActive = false;
+          pttBtn.style.opacity = "1";
+          stopVoiceTranscriptCapture();
+          stopAudioOutputPlayback();
+          if (nextState === STATES.DISCONNECTED || nextState === STATES.CONNECTED) {
+            sessionHasGeminiAudio = false;
+            lastAudioOutAtMs = 0;
+            clearChatOverlay();
+            setSceneStatus("");
+          }
+        }
+        updateControls();
+      }
+
+      function clearStopCloseTimer() {
+        if (stopCloseTimer) {
+          clearTimeout(stopCloseTimer);
+          stopCloseTimer = null;
+        }
+      }
+
+      function closeSocketNow(reason = "client close") {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+          ws.close(1000, reason);
+        }
+      }
+
+      function scheduleStopClose() {
+        clearStopCloseTimer();
+        stopCloseTimer = setTimeout(() => {
+          closeSocketNow("client stop timeout");
+        }, 500);
+      }
+
+      function ensureSocket() {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+          return ws;
+        }
+
+        const proto = window.location.protocol === "https:" ? "wss" : "ws";
+        ws = new WebSocket(`${proto}://${window.location.host}/live/ws`);
+
+        ws.onopen = () => {
+          if (appState === STATES.DISCONNECTED) {
+            setState(STATES.CONNECTED);
+          }
+          log("WebSocket connected");
+        };
+        ws.onclose = () => {
+          clearStopCloseTimer();
+          awaitingStart = false;
+          setState(STATES.DISCONNECTED);
+          log("WebSocket closed");
+        };
+        ws.onerror = () => log("WebSocket error");
+
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "assistant") {
+              if (awaitingStart) {
+                awaitingStart = false;
+                setState(STATES.SESSION_STARTED);
+              }
+              if (isSilentAssistantText(msg.text)) {
+                log("assistant silent suppressed");
+                return;
+              }
+              if (isDuplicateAssistantText(msg.text)) {
+                log("assistant duplicate suppressed");
+                return;
+              }
+              lastAssistantText = msg.text || "";
+              lastAssistantAt = Date.now();
+              lastDisplayedAssistantText = msg.text || "";
+              lastDisplayedAssistantAt = Date.now();
+              log(`assistant: ${msg.text}`);
+              pushOverlayMessage("assistant", msg.text);
+              scheduleTtsFallback(msg.text);
+            } else if (msg.type === "error") {
+              if (awaitingStart) {
+                awaitingStart = false;
+                updateControls();
+              }
+              log(`error: ${msg.message}`);
+            } else if (msg.type === "warn") {
+              log(`warn: ${msg.message}`);
+              showToast(msg.message);
+            } else if (msg.type === "scene_status") {
+              const guidance = (msg.guidance || "").trim();
+              if (msg.coaching_ready) {
+                setSceneStatus("");
+                log(`scene ready: ${msg.scene_type || "artwork_dominant"}`);
+              } else {
+                setSceneStatus(guidance || "Point the camera at the artwork.");
+                log(`scene blocked: ${msg.scene_type || "unclear"}`);
+              }
+            } else if (msg.type === "audio_out") {
+              void handleAudioOutMessage(msg);
+            } else if (msg.type === "mode_switch") {
+              const serverMode = (msg.mode || "").toUpperCase();
+              if (serverMode === MODES.TEXT || serverMode === MODES.VOICE) {
+                setClientMode(serverMode, { notify: false, auto: serverMode === MODES.TEXT, log: true });
+              }
+            } else if (msg.type === "voice_set") {
+              const voiceLog = msg.applies_next_session ? "voice set (applies next session)" : "voice set";
+              log(`${voiceLog}: ${msg.voice_name}`);
+            } else if (msg.type === "status") {
+              if (msg.state === "session_started") {
+                awaitingStart = false;
+                if (msg.audio_strategy) {
+                  currentSessionAudioStrategy = msg.audio_strategy;
+                  log(`audio strategy: ${currentSessionAudioStrategy}`);
+                  if (useBrowserTranscriptPrimary()) {
+                    startVoiceTranscriptCapture();
+                  } else {
+                    stopVoiceTranscriptCapture();
+                  }
+                }
+                setState(STATES.SESSION_STARTED);
+                log("session started");
+                notifyModeToServer();
+              } else if (msg.state === "session_stopped") {
+                clearStopCloseTimer();
+                log("session stopped");
+                closeSocketNow("server stop ack");
+              }
+            } else if (msg.type === "session_started") {
+              awaitingStart = false;
+              if (msg.audio_strategy) {
+                currentSessionAudioStrategy = msg.audio_strategy;
+                log(`audio strategy: ${currentSessionAudioStrategy}`);
+                if (useBrowserTranscriptPrimary()) {
+                  startVoiceTranscriptCapture();
+                } else {
+                  stopVoiceTranscriptCapture();
+                }
+              }
+              setState(STATES.SESSION_STARTED);
+              log("session started");
+              notifyModeToServer();
+            } else if (msg.type === "session_stopped") {
+              clearStopCloseTimer();
+              log("session stopped");
+              closeSocketNow("server stop ack");
+            } else {
+              log(`server: ${event.data}`);
+            }
+          } catch {
+            log(`server(raw): ${event.data}`);
+          }
+        };
+
+        return ws;
+      }
+
+      function sendJson(payload) {
+        const socket = ensureSocket();
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify(payload));
+          return;
+        }
+
+        socket.addEventListener(
+          "open",
+          () => {
+            socket.send(JSON.stringify(payload));
+          },
+          { once: true }
+        );
+      }
+
+      function sendFrame(fromAutoLoop = false) {
+        if (appState !== STATES.SESSION_STARTED) {
+          if (!fromAutoLoop) {
+            showToast("Start Session first");
+          }
+          return;
+        }
+        if (!video.videoWidth || !video.videoHeight) {
+          if (!fromAutoLoop) {
+            log("camera is not ready");
+          }
+          return;
+        }
+
+        const targetWidth = 640;
+        const targetHeight = Math.max(1, Math.round((video.videoHeight / video.videoWidth) * targetWidth));
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+        const base64 = dataUrl.split(",", 2)[1];
+
+        sendJson({
+          type: "frame",
+          mime: "image/jpeg",
+          data: base64,
+        });
+
+        if (!fromAutoLoop) {
+          log("frame sent");
+        }
+      }
+
+      function stopCurrentCameraStream() {
+        if (!mediaStream) {
+          return;
+        }
+        mediaStream.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+      }
+
+      function facingLabel(mode) {
+        return mode === "environment" ? "back" : "front";
+      }
+
+      async function startCameraStream(reason = "start") {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera API is unavailable in this browser.");
+        }
+
+        const requestedFacing = preferredFacingMode;
+        stopCurrentCameraStream();
+
+        const attempts = [
+          { constraints: { video: { facingMode: { exact: requestedFacing } }, audio: false }, strict: true },
+          { constraints: { video: { facingMode: { ideal: requestedFacing } }, audio: false }, strict: false },
+          { constraints: { video: true, audio: false }, strict: false, fallback: true },
+        ];
+
+        let stream = null;
+        let usedFallback = false;
+        let lastError = null;
+        for (const attempt of attempts) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(attempt.constraints);
+            usedFallback = Boolean(attempt.fallback);
+            break;
+          } catch (err) {
+            lastError = err;
+            if (attempt.strict) {
+              continue;
+            }
+          }
+        }
+
+        if (!stream) {
+          throw lastError || new Error("Failed to access camera.");
+        }
+
+        mediaStream = stream;
+        video.srcObject = mediaStream;
+
+        const track = mediaStream.getVideoTracks()[0];
+        const appliedFacing = track && track.getSettings ? track.getSettings().facingMode : null;
+        if (appliedFacing === "user" || appliedFacing === "environment") {
+          preferredFacingMode = appliedFacing;
+          cameraFacingSelect.value = appliedFacing;
+        }
+
+        if (usedFallback && requestedFacing === "environment") {
+          log("Requested rear camera unavailable; using default camera.");
+        }
+
+        log(
+          `Camera started: ${facingLabel(preferredFacingMode)}${
+            appliedFacing ? ` (applied=${appliedFacing})` : ""
+          }`
+        );
+        if (reason === "switch") {
+          log(`Switched to ${preferredFacingMode === "environment" ? "rear" : "front"} camera`);
+        }
+      }
+
+      function handleMicChunk(floatSamples, inputSampleRate) {
+        let energy = 0;
+        for (let i = 0; i < floatSamples.length; i += 1) {
+          energy += floatSamples[i] * floatSamples[i];
+        }
+        const rms = Math.sqrt(energy / Math.max(1, floatSamples.length));
+        rmsValue.textContent = rms.toFixed(3);
+        if (rms > 0.002) {
+          sawMicInput = true;
+          updateMicStatus();
+        }
+
+        const now = Date.now();
+        const wasActive = wasVadActive;
+        if (rms >= vadStartThreshold) {
+          lastVoiceAtMs = now;
+          vadSpeaking = true;
+        } else if (vadSpeaking) {
+          if (rms >= vadEndThreshold) {
+            lastVoiceAtMs = now;
+          } else if (now - lastVoiceAtMs > vadHangoverMs) {
+            vadSpeaking = false;
+          }
+        }
+        const vadActive = vadEnabled && vadSpeaking;
+        speakingValue.textContent = vadActive || pttActive ? "YES" : "NO";
+        wasVadActive = vadActive;
+
+        if (appState !== STATES.SESSION_STARTED || clientMode !== MODES.VOICE) {
+          return;
+        }
+
+        if (vadActive && !wasActive) {
+          stopAudioOutputPlayback();
+        }
+        const shouldSendAudio = pttActive || vadActive;
+        if (!shouldSendAudio) {
+          return;
+        }
+        if (currentSessionAudioStrategy !== "native") {
+          return;
+        }
+
+        const downsampled = downsampleBuffer(floatSamples, inputSampleRate, MIC_TARGET_SAMPLE_RATE);
+        const pcmBytes = floatToPcm16Bytes(downsampled);
+        if (!pcmBytes.byteLength) {
+          return;
+        }
+
+        sendJson({
+          type: "audio",
+          mime: `audio/pcm;rate=${MIC_TARGET_SAMPLE_RATE}`,
+          data: bytesToBase64(pcmBytes),
+        });
+        clientAudioChunksSent += 1;
+        audioChunksValue.textContent = String(clientAudioChunksSent);
+      }
+
+      async function enableMic() {
+        if (micAudioContext) {
+          primeSpeechSynthesis();
+          await primePlaybackAudio();
+          updateControls();
+          return true;
+        }
+
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          micAudioContext = new AudioContextClass({ latencyHint: "interactive" });
+          try {
+            await micAudioContext.resume();
+          } catch (resumeErr) {
+            log(`mic resume error: ${resumeErr.message}`);
+            showToast("Tap Enable Mic again to activate audio.");
+            if (micStream) {
+              micStream.getTracks().forEach((track) => track.stop());
+              micStream = null;
+            }
+            if (micAudioContext) {
+              micAudioContext.close().catch(() => {});
+              micAudioContext = null;
+            }
+            return false;
+          }
+          if (micAudioContext.state !== "running") {
+            showToast("Tap Enable Mic again to activate audio.");
+            log("mic context not running yet");
+            if (micStream) {
+              micStream.getTracks().forEach((track) => track.stop());
+              micStream = null;
+            }
+            if (micAudioContext) {
+              micAudioContext.close().catch(() => {});
+              micAudioContext = null;
+            }
+            return false;
+          }
+
+          micSourceNode = micAudioContext.createMediaStreamSource(micStream);
+          micProcessorNode = micAudioContext.createScriptProcessor(4096, 1, 1);
+          micSilenceNode = micAudioContext.createGain();
+          micSilenceNode.gain.value = 0;
+          sawMicInput = false;
+          updateMicStatus();
+
+          micProcessorNode.onaudioprocess = (event) => {
+            const channelData = event.inputBuffer.getChannelData(0);
+            handleMicChunk(channelData, micAudioContext.sampleRate);
+          };
+
+          micSourceNode.connect(micProcessorNode);
+          micProcessorNode.connect(micSilenceNode);
+          micSilenceNode.connect(micAudioContext.destination);
+
+          primeSpeechSynthesis();
+          await primePlaybackAudio();
+          micBtn.textContent = "Mic Enabled";
+          micBtn.disabled = true;
+          updateControls();
+          log("Mic enabled");
+          return true;
+        } catch (err) {
+          log(`mic error: ${err.message}`);
+          return false;
+        }
+      }
+
+      function setPttState(active) {
+        if (!micAudioContext || appState !== STATES.SESSION_STARTED || clientMode !== MODES.VOICE) {
+          pttActive = false;
+          return;
+        }
+        if (active && !pttActive) {
+          stopAudioOutputPlayback();
+        }
+        pttActive = active;
+        pttBtn.style.opacity = active ? "0.85" : "1";
+      }
+
+      cameraBtn.onclick = async () => {
+        try {
+          await startCameraStream("start");
+        } catch (err) {
+          log(`camera error: ${err.message}`);
+        }
+      };
+
+      startSessionBtn.onclick = async () => {
+        clearChatOverlay();
+        setSceneStatus("");
+        sessionHasGeminiAudio = false;
+        lastAudioOutAtMs = 0;
+        currentSessionAudioStrategy = preferredAudioStrategy();
+        lastDisplayedAssistantText = "";
+        lastDisplayedAssistantAt = 0;
+
+        if (clientMode === MODES.VOICE && isIOS && !vadEnabled) {
+          vadEnabled = true;
+          vadToggle.checked = true;
+          applyVadSensitivity();
+          log("iPhone/iPad voice mode: hands-free VAD enabled");
+        }
+
+        if (clientMode === MODES.VOICE && !micAudioContext) {
+          showToast("Enable Mic first for Voice mode.");
+          const micEnabled = await enableMic();
+          if (!micEnabled) {
+            log("voice start blocked: mic not enabled");
+            return;
+          }
+        }
+
+        sendJson({
+          type: "start",
+          user_utterance: SESSION_GREETING_UTTERANCE,
+          context: [],
+          mode: clientMode,
+          audio_strategy: currentSessionAudioStrategy,
+          client_platform: getClientPlatform(),
+        });
+        awaitingStart = true;
+        updateControls();
+        log(`start sent (mode=${clientMode}, audio_strategy=${currentSessionAudioStrategy})`);
+        if (clientMode === MODES.VOICE) {
+          primeSpeechSynthesis();
+          await primePlaybackAudio();
+          startVoiceTranscriptCapture();
+        }
+      };
+
+      stopSessionBtn.onclick = () => {
+        if (appState !== STATES.SESSION_STARTED) {
+          return;
+        }
+        awaitingStart = false;
+        sessionHasGeminiAudio = false;
+        setState(STATES.STOPPING);
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "stop" }));
+        }
+        log("stop sent");
+        scheduleStopClose();
+      };
+
+      sendFrameBtn.onclick = () => sendFrame(false);
+
+      sendTextBtn.onclick = () => {
+        if (appState !== STATES.SESSION_STARTED) {
+          showToast("Start Session first");
+          return;
+        }
+        const text = textInput.value.trim();
+        if (!text) {
+          return;
+        }
+        sendJson({ type: "text", text });
+        log(`text sent: ${text}`);
+        pushOverlayMessage("user", text);
+        textInput.value = "";
+      };
+
+      modeVoiceBtn.onclick = () => {
+        setClientMode(MODES.VOICE, { notify: true, log: true });
+      };
+
+      modeTextBtn.onclick = () => {
+        setClientMode(MODES.TEXT, { notify: true, log: true });
+      };
+
+      backToVoiceBtn.onclick = () => {
+        setClientMode(MODES.VOICE, { notify: true, log: true });
+      };
+
+      cannotSpeakBtn.onclick = () => {
+        setClientMode(MODES.TEXT, { notify: false, log: false });
+        if (appState === STATES.SESSION_STARTED) {
+          sendJson({ type: "mode", mode: MODES.TEXT });
+          sendJson({ type: "text", text: CANT_TALK_TEXT });
+          pushOverlayMessage("user", CANT_TALK_TEXT);
+        }
+        log("Switched to TEXT mode (can’t talk right now)");
+      };
+
+      micBtn.onclick = async () => {
+        await enableMic();
+      };
+
+      pttBtn.onmousedown = () => setPttState(true);
+      pttBtn.onmouseup = () => setPttState(false);
+      pttBtn.onmouseleave = () => setPttState(false);
+      pttBtn.ontouchstart = (event) => {
+        event.preventDefault();
+        setPttState(true);
+      };
+      pttBtn.ontouchend = (event) => {
+        event.preventDefault();
+        setPttState(false);
+      };
+
+      vadToggle.onchange = () => {
+        vadEnabled = vadToggle.checked;
+        if (!vadEnabled) {
+          vadSpeaking = false;
+          wasVadActive = false;
+          speakingValue.textContent = pttActive ? "YES" : "NO";
+        }
+        updateControls();
+      };
+
+      vadSensitivity.oninput = () => {
+        applyVadSensitivity();
+      };
+
+      cameraFacingSelect.onchange = async () => {
+        const previousFacingMode = preferredFacingMode;
+        preferredFacingMode = cameraFacingSelect.value === "environment" ? "environment" : "user";
+        if (!mediaStream) {
+          log(`Camera preference set: ${facingLabel(preferredFacingMode)}`);
+          return;
+        }
+        try {
+          await startCameraStream("switch");
+        } catch (err) {
+          log(`camera switch error: ${err.message}`);
+          preferredFacingMode = previousFacingMode;
+          cameraFacingSelect.value = previousFacingMode;
+          try {
+            await startCameraStream("start");
+          } catch (restoreErr) {
+            log(`camera restore error: ${restoreErr.message}`);
+          }
+        }
+      };
+
+      window.addEventListener("keydown", (event) => {
+        if (event.code !== "Space") {
+          return;
+        }
+        if (isIOS) {
+          return;
+        }
+        const tag = (event.target && event.target.tagName ? event.target.tagName : "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || event.target?.isContentEditable) {
+          return;
+        }
+        if (!pttBtn.disabled) {
+          event.preventDefault();
+          setPttState(true);
+        }
+      });
+
+      window.addEventListener("keyup", (event) => {
+        if (event.code !== "Space") {
+          return;
+        }
+        if (pttActive) {
+          event.preventDefault();
+          setPttState(false);
+        }
+      });
+
+      autoFrameToggle.onchange = () => {
+        if (appState === STATES.SESSION_STARTED && autoFrameToggle.checked) {
+          startAutoFrameLoop();
+        } else {
+          stopAutoFrameLoop();
+        }
+      };
+
+      muteToggle.onchange = () => {
+        if (pendingTtsTimer) {
+          clearTimeout(pendingTtsTimer);
+          pendingTtsTimer = null;
+        }
+        if (muteToggle.checked && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      };
+
+      window.addEventListener("beforeunload", () => {
+        sessionHasGeminiAudio = false;
+        clearStopCloseTimer();
+        stopAutoFrameLoop();
+        stopVoiceTranscriptCapture();
+        stopAudioOutputPlayback();
+        if (pendingTtsTimer) {
+          clearTimeout(pendingTtsTimer);
+          pendingTtsTimer = null;
+        }
+        closeSocketNow("page unload");
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        stopCurrentCameraStream();
+        if (micStream) {
+          micStream.getTracks().forEach((track) => track.stop());
+        }
+        if (micProcessorNode) {
+          micProcessorNode.disconnect();
+          micProcessorNode.onaudioprocess = null;
+        }
+        if (micSourceNode) {
+          micSourceNode.disconnect();
+        }
+        if (micSilenceNode) {
+          micSilenceNode.disconnect();
+        }
+        if (micAudioContext) {
+          micAudioContext.close().catch(() => {});
+        }
+        if (playbackAudioContext) {
+          playbackAudioContext.close().catch(() => {});
+        }
+      });
+
+      if ("speechSynthesis" in window) {
+        refreshPreferredTtsVoice();
+        window.speechSynthesis.addEventListener("voiceschanged", refreshPreferredTtsVoice);
+      }
+
+      applyPlatformDefaults();
+      speakingValue.textContent = "NO";
+      rmsValue.textContent = "0.000";
+      audioChunksValue.textContent = "0";
+      applyModeUI();
+      updateControls();
+      log(`state: ${appState}`);
+    </script>
+  </body>
+</html>
